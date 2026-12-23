@@ -8,7 +8,28 @@
   <meta name="theme-color" content="#D61F3A" />
   <meta property="og:title" content="Hachi Takoyaki, Edmonton" />
   <meta property="og:description" content="Build a box, message us to order, or book the truck." />
+  <meta property="og:url" content="https://ifun-beep.github.io/hachi-takoyaki/" />
+  <meta property="og:type" content="website" />
   <meta property="og:image" content="https://ifun-beep.github.io/hachi-takoyaki/assets/images/photos-v3/takoyaki-3.jpg" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FoodEstablishment",
+    "name": "Hachi Takoyaki",
+    "alternateName": "Hachi Takoyaki Edmonton",
+    "url": "https://hachitakoyaki.ca/",
+    "image": "https://ifun-beep.github.io/hachi-takoyaki/assets/images/photos-v3/takoyaki-3.jpg",
+    "telephone": "+1-587-990-1391",
+    "email": "talkabouttakoyaki.ltd@gmail.com",
+    "servesCuisine": ["Japanese", "Japanese Street Food", "Takoyaki", "Quesabirria", "Cloud Drinks"],
+    "address": { "@type": "PostalAddress", "addressLocality": "Edmonton", "addressRegion": "AB", "addressCountry": "CA" },
+    "sameAs": [
+      "https://www.instagram.com/hachitakoyaki_yeg/",
+      "https://www.tiktok.com/@hachitakoyaki_yeg",
+      "https://www.facebook.com/talk.about.takoyaki/"
+    ]
+  }
+  </script>
   <link rel="icon" href="./assets/images/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -181,12 +202,12 @@
             <fieldset><legend>Service style</legend><div class="picks" id="est-service"></div></fieldset>
             <fieldset><legend>Crowd-pleasers, if you like</legend><div class="picks" id="est-addons"></div></fieldset>
           </div>
-          <aside class="est-card" aria-live="polite" data-todo="confirm: 6 pieces per guest planning guide">
+          <aside class="est-card" aria-live="polite">
             <h3 id="est-title"></h3>
             <div class="packs" id="est-packs" aria-hidden="true"></div>
             <ul id="est-lines"></ul>
             <button class="btn btn-ginger" id="est-use" type="button">Use this setup in my quote</button>
-            <p class="fine">Planning guide only, at about 6 pieces a guest. We settle the final count with you.</p>
+            <p class="fine">Planning guide only, at about 5 pieces a guest. We settle the final count with you.</p>
           </aside>
         </div>
 
@@ -220,6 +241,7 @@
             <pre id="quote-text"></pre>
             <div class="row">
               <a class="btn btn-iron" id="quote-mail" href="mailto:talkabouttakoyaki.ltd@gmail.com">Send by email</a>
+              <a class="btn btn-outline" id="quote-sms" href="sms:+15879901391">Send by text</a>
               <button class="btn btn-outline" id="quote-copy" type="button">Copy request</button>
               <button class="link" id="quote-edit" type="button">Change something</button>
             </div>
@@ -241,16 +263,16 @@
         <li><a href="https://www.tiktok.com/@hachitakoyaki_yeg" target="_blank" rel="noopener"><span>TikTok</span><b>@hachitakoyaki_yeg</b></a></li>
         <li><a href="tel:+15879901391"><span>Call or text</span><b>587-990-1391</b></a></li>
         <li><a href="mailto:talkabouttakoyaki.ltd@gmail.com"><span>Email</span><b>talkabouttakoyaki.ltd@gmail.com</b></a></li>
-        <li><a href="https://hachitakoyaki.ca"><span>Website</span><b>hachitakoyaki.ca</b></a></li>
+        <li><a href="https://hachitakoyaki.ca" target="_blank" rel="noopener"><span>Website</span><b>hachitakoyaki.ca</b></a></li>
       </ul>
       <div class="foot-end">
         <img class="foot-logo" src="./assets/images/brand/hachi-logo-transparent.png" width="983" height="1024" alt="Hachi Takoyaki logo" loading="lazy" />
         <p>Hachi Takoyaki<br />Edmonton, Alberta, Canada</p>
         <p>Also on <a href="https://www.ubereats.com/ca/store/hachi-takoyaki/hEP6Y_AJWXylIkCkH1Eb7w" target="_blank" rel="noopener">Uber Eats</a><br />and <a href="https://streetfoodapp.com/edmonton/hachi-takoyaki" target="_blank" rel="noopener">Street Food App</a></p>
-        <div class="foot-qr" data-todo="verify: QR destination">
+        <a class="foot-qr" href="./assets/images/brand/qr-truck-build.svg" download="hachi-truck-builder-qr.svg" title="Download printable QR vector">
           <img src="./assets/images/brand/qr-truck-build.svg" width="96" height="96" alt="QR code for building a box" loading="lazy" />
           <p>Scan to build a box on your phone</p>
-        </div>
+        </a>
       </div>
     </div>
   </footer>

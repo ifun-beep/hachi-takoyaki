@@ -2,8 +2,8 @@ import { $, $$, toast, glideTo, copyText, niceDate, todayISO } from './util.js';
 import { SERVICES, ADDONS } from './data.js';
 import { quoteItems, onQuote, removeFromQuote } from './state.js';
 
-// HANDOFF: planning guide, not a Hachi policy. Confirm the number with Chef Lineth.
-const PIECES_PER_GUEST = 6;
+// Aligned with Hachi Takoyaki's 5 pieces/guest planning guide
+const PIECES_PER_GUEST = 5;
 const MAX = 250;
 
 const plan = { guests: 60, service: 'truck', addons: new Set() };
@@ -103,7 +103,8 @@ export function initCatering() {
     // HANDOFF: POST `text` or the raw fields to the catering-quote endpoint here.
     $('#quote-done-title').textContent = `Your request is ready, ${f.name.split(' ')[0]}.`;
     $('#quote-text').textContent = text;
-    $('#quote-mail').href = `mailto:talkabouttakoyaki.ltd@gmail.com?subject=${encodeURIComponent('Catering request')}&body=${encodeURIComponent(text)}`;
+    $('#quote-mail').href = `mailto:talkabouttakoyaki.ltd@gmail.com?subject=${encodeURIComponent(`Hachi Catering Request — ${f.name} (${niceDate(f.date)})`)}&body=${encodeURIComponent(text)}`;
+    $('#quote-sms').href = `sms:+15879901391?&body=${encodeURIComponent(text)}`;
     form.hidden = true;
     done.hidden = false;
     done.focus({ preventScroll: true });

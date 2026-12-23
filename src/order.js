@@ -1,4 +1,4 @@
-import { $, $$, copyText, niceDate, todayISO } from './util.js';
+import { $, $$, toast, copyText, niceDate, todayISO } from './util.js';
 import { boxLines } from './state.js';
 
 let items = [];
@@ -57,6 +57,7 @@ export function initOrder() {
   const copy = async () => {
     const ok = await copyText($('#or-msg').value);
     $('#or-copy').textContent = ok ? 'Copied. Now paste it to us below' : 'Could not copy. Select the message above';
+    if (ok) toast('Order copied — paste into DM or text');
     return ok;
   };
   $('#or-copy').addEventListener('click', copy);

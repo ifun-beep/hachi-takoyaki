@@ -96,7 +96,7 @@ a { color: inherit; }
 .channels a:hover b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
 .foot-end { display: flex; flex-wrap: wrap; gap: 28px 56px; align-items: center; margin-top: 56px; }
 .foot-logo { width: 104px; height: 104px; padding: 8px; object-fit: contain; background: var(--kewpie); border-radius: 50%; }
-.foot-qr { display: flex; align-items: center; gap: 16px; margin-left: auto; max-width: 290px; }
+.foot-qr { display: flex; align-items: center; gap: 16px; margin-left: auto; max-width: 290px; text-decoration: none; }
 .foot-qr img { width: 96px; height: 96px; padding: 8px; background: #fff; border-radius: 12px; }
 
 .toast {
