@@ -19,7 +19,7 @@ export const FILLINGS = [
   },
   {
     id: 'veggieyaki', name: 'Veggieyaki', tag: 'Vegetarian Friendly · No Seafood',
-    desc: 'Savory mushrooms, sweet golden corn and red pickled ginger. Ask for no bonito to keep it 100% vegetarian.',
+    desc: 'Savory mushrooms, sweet golden corn and red pickled ginger. Vegetarian? Ask for no bonito.',
     img: VB + 'menu-veggieyaki.jpg', alt: 'Veggieyaki batter with mushroom, corn and pickled ginger',
   },
   {
@@ -136,3 +136,54 @@ export const ADDONS = [
   { id: 'birria', name: 'Quesabirria Station' },
   { id: 'veg', name: 'Veg & Cheese Trays' },
 ];
+
+/* One-tap boxes at the top of the builder. Drinks stay opt-in. */
+export const PRESETS = [
+  { id: 'classic', name: "Chef's Classic", box: { filling: 'original', sauce: 'classic', toppings: ['bonito', 'aonori'], size: 8, drink: 'none' } },
+  { id: 'garlic', name: 'Garlic Cheese', box: { filling: 'chizuyaki', sauce: 'garlic', toppings: ['aonori', 'cheese'], size: 8, drink: 'none' } },
+  { id: 'veg', name: 'Veggieyaki (No Bonito)', box: { filling: 'veggieyaki', sauce: 'classic', toppings: ['aonori'], size: 8, drink: 'none' } },
+  { id: 'spicy', name: 'Spicy Loaded', box: { filling: 'loaded', sauce: 'spicy', toppings: ['bonito', 'aonori'], size: 8, drink: 'none' } },
+  { id: 'party', name: '32-Pc Party', box: { filling: 'original', sauce: 'classic', toppings: ['bonito', 'aonori'], size: 32, drink: 'none' } },
+];
+
+/* Order bag names. The same name always lands on the same line in the bag. */
+export const TACOS = 'Hachi Quesabirria Tacos';
+export const drinkTitle = (name) => `${name} (16 oz, iced)`;
+export const QUICK_ADDS = [
+  { label: '+ Quesabirria Tacos', title: TACOS },
+  { label: '+ Ube Matcha Cloud', title: drinkTitle('Ube Matcha Cloud') },
+  { label: '+ Matcha Strawberry Cloud', title: drinkTitle('Matcha Strawberry Cloud') },
+];
+
+export const FILTERS = [
+  { id: 'all', name: 'All' },
+  { id: 'bestseller', name: 'Bestsellers' },
+  { id: 'noseafood', name: 'No Seafood' },
+  { id: 'halal', name: 'Halal & GF' },
+  { id: 'vegetarian', name: 'Vegetarian' },
+];
+export const DISH_TAGS = {
+  original: ['bestseller'],
+  chizuyaki: ['noseafood', 'bestseller'],
+  kaniyaki: [],
+  veggieyaki: ['vegetarian', 'noseafood'],
+  loaded: ['bestseller'],
+  birria: ['halal', 'noseafood', 'bestseller'],
+  clouds: ['vegetarian', 'noseafood', 'bestseller'],
+};
+
+/*
+ * WHERE THE TRUCK IS NEXT
+ * Add a line to `stops` for each confirmed date. Past dates hide themselves.
+ * Leave it empty and the card simply points people to the live map and Instagram.
+ *   { date: 'YYYY-MM-DD', place: 'Name of the market', time: '11 am to 4 pm' },
+ */
+export const SCHEDULE = {
+  stops: [],
+  guide: 'Weekend pop-ups and summer markets across Edmonton. Live pins drop every week on Instagram and Street Food App.',
+  tiles: [
+    { title: 'Live Truck Map', to: 'Street Food App YEG', href: 'https://streetfoodapp.com/edmonton/hachi-takoyaki' },
+    { title: 'Weekly Pop-Up Drops', to: '@hachitakoyaki_yeg', href: 'https://www.instagram.com/hachitakoyaki_yeg/' },
+    { title: 'Private Events & Office Drops', to: 'Book the Truck', href: '#catering' },
+  ],
+};

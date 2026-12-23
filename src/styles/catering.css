@@ -30,7 +30,7 @@
 .est-card h3 { font-size: clamp(1.7rem, 2.7vw, 2.6rem); }
 .packs { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; margin: 24px 0; }
 .packs i {
-  width: 64px; height: 34px; padding: 3px; border-radius: 6px; display: none;
+  width: 74px; height: 39px; padding: 4px; border-radius: 6px; display: none;
   background: radial-gradient(circle, #F0A840 52%, transparent 60%) content-box 0 0 / 12.5% 25%, var(--iron);
 }
 .packs i.on { display: block; animation: tray .35s var(--flip); }
@@ -67,4 +67,26 @@
 }
 @media (max-width: 480px) {
   .quote-form { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 400px) {
+  .est-num { gap: 12px; font-size: 1.25rem; }
+  .est-num output { font-size: 4.75rem; }
+  .pick span { padding-inline: 16px; }
+}
+@media (max-width: 480px) {
+  /* two even columns instead of a ragged stack */
+  .picks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pick span { justify-content: center; height: 100%; padding: 6px 10px; text-align: center; }
+  #est-service .pick:last-child { grid-column: 1 / -1; }
+  .est fieldset { margin-top: 26px; }
+  .est-card { padding: 22px 20px; }
+}
+@media (min-width: 1400px) {
+  /* all four extras on one line */
+  #est-addons { gap: 8px; }
+  #est-addons span { padding-inline: 14px; }
+}
+@media (min-width: 600px) and (max-width: 860px) {
+  #est-addons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  #est-addons span { justify-content: center; height: 100%; padding-inline: 6px; text-align: center; }
 }

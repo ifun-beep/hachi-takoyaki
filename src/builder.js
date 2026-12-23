@@ -1,8 +1,8 @@
 import { $, $$, toast, glideTo } from './util.js';
-import { FILLINGS, SAUCES, TOPPINGS, SIZES, DIPS, DRINKS } from './data.js';
-import { box, setBox, onBox, boxLines, fillingOf, sauceOf, addToQuote } from './state.js';
+import { FILLINGS, SAUCES, TOPPINGS, SIZES, DIPS, DRINKS, PRESETS } from './data.js';
+import { box, setBox, onBox, boxLines, boxItems, fillingOf, sauceOf, addToQuote } from './state.js';
 import { paintInside } from './inside.js';
-import { openOrder } from './order.js';
+import { orderItems } from './order.js';
 
 const bottle = (hex) => `<svg viewBox="0 0 60 112" aria-hidden="true">
   <path d="M26 4h8l3 20H23z" fill="#D61F3A"/><rect x="17" y="23" width="26" height="11" rx="3" fill="#D61F3A"/>
@@ -15,6 +15,10 @@ const stepper = (attr, label, value) => `<span class="step" ${attr}>
 
 function markup() {
   return `
+  <fieldset class="bx-group bx-presets"><legend>Start with a favorite</legend>
+    <div class="presets">${PRESETS.map((p) => `<button type="button" data-preset="${p.id}" aria-pressed="false">${p.name}</button>`).join('')}</div>
+  </fieldset>
+
   <fieldset class="bx-group"><legend>Filling</legend>
     <div class="fills">${FILLINGS.map((f) => `
       <label class="fill" data-filling="${f.id}">
@@ -37,7 +41,7 @@ function markup() {
   <fieldset class="bx-group"><legend>On top</legend>
     <div class="chips">${TOPPINGS.map((t) => `
       <label class="chip" data-topping="${t.id}"><input type="checkbox" name="topping" value="${t.id}" /><span><i style="background:${t.hex}"></i>${t.name}</span></label>`).join('')}</div>
-    <p class="bx-hint bx-warn" id="bx-veg" hidden>Bonito is fish. Leave it off to keep Veggieyaki 100% vegetarian.</p>
+    <p class="bx-hint bx-warn" id="bx-veg" hidden></p>
   </fieldset>
 
   <fieldset class="bx-group"><legend>Box size</legend>
@@ -65,8 +69,8 @@ function markup() {
   </div>
 
   <div class="bx-actions">
-    <button class="btn btn-ginger" id="bx-order" type="button">Order this box</button>
-    <button class="btn btn-outline" id="bx-quote" type="button">Add to catering quote</button>
+    <button class="btn btn-ginger" id="bx-order" type="button">Add box to order</button>
+    <button class="btn btn-outline" id="bx-quote" type="button"><span>Add to <span class="on-wide">catering </span>quote</span></button>
   </div>`;
 }
 
@@ -100,6 +104,13 @@ export function initBuilder() {
   $('#bx-note').addEventListener('input', (e) => setBox({ note: e.target.value }));
 
   form.addEventListener('click', (e) => {
+    const preset = PRESETS.find((p) => p.id === e.target.closest('[data-preset]')?.dataset.preset);
+    if (preset) {
+      setBox({ ...preset.box, toppings: [...preset.box.toppings] });
+      setOpen(false);
+      stage?.refill();
+      return;
+    }
     const btn = e.target.closest('[data-d]');
     if (!btn) return;
     const d = +btn.dataset.d;
@@ -108,7 +119,11 @@ export function initBuilder() {
     else setBox({ qty: Math.min(50, Math.max(1, box.qty + d)) });
   });
 
-  $('#bx-order').addEventListener('click', () => openOrder());
+  $('#bx-order').addEventListener('click', () => {
+    orderItems(boxItems(), 'Box added to your order');
+    // the next box starts without this one's extras
+    setBox({ qty: 1, dips: {}, drink: 'none', note: '' });
+  });
   $('#bx-quote').addEventListener('click', () => {
     addToQuote(boxLines().join('; '));
     toast('Box added to your catering quote');
@@ -123,9 +138,17 @@ export function initBuilder() {
     check('drink', box.drink);
     $$('[name=topping]', form).forEach((i) => (i.checked = box.toppings.includes(i.value)));
     $('#bx-qty output').textContent = box.qty;
+    if ($('#bx-note').value !== box.note) $('#bx-note').value = box.note;
+    PRESETS.forEach((p) => {
+      const on = Object.entries(p.box).every(([k, v]) => String([box[k]].flat().sort()) === String([v].flat().sort()));
+      $(`[data-preset=${p.id}]`, form).setAttribute('aria-pressed', String(on));
+    });
     $$('[data-dip]', form).forEach((s) => ($('output', s).textContent = box.dips[s.dataset.dip] || 0));
     $('#bx-fill-desc').textContent = fillingOf().desc;
-    $('#bx-veg').hidden = !(box.filling === 'veggieyaki' && box.toppings.includes('bonito'));
+    $('#bx-veg').hidden = box.filling !== 'veggieyaki';
+    $('#bx-veg').textContent = box.toppings.includes('bonito')
+      ? 'Bonito is fish. Vegetarian? Leave it off, and ask us about the batter and glaze.'
+      : 'No bonito on this one. Strictly vegetarian? Ask us about the batter and glaze before you order.';
     const line = `${box.qty} × ${box.size} pc ${fillingOf().name}, ${sauceOf().name}`;
     $('#bx-summary').textContent = line;
     $('#bx-canvas').setAttribute('aria-label', `Your box: ${boxLines().join(', ')}`);

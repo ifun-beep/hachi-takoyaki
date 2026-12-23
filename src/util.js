@@ -46,12 +46,23 @@ export function pinProgress(el) {
   return clamp(-r.top / Math.max(1, r.height - innerHeight));
 }
 
-export const glideTo = (el) =>
-  el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+/** Scrolling up brings the header back, so leave room for it */
+export function glideTo(el) {
+  const top = el.getBoundingClientRect().top;
+  const room = top < 0 ? $('#head').offsetHeight : 0;
+  scrollTo({ top: scrollY + top - room, behavior: reduced ? 'auto' : 'smooth' });
+}
 
 let toastTimer;
 export function toast(msg) {
   const t = $('#toast');
+  // a modal dialog covers the rest of the page, so the toast moves inside it
+  const host = $('dialog[open]') || document.body;
+  if (t.parentElement !== host) {
+    t.classList.remove('on');
+    host.append(t);
+    void t.offsetWidth;
+  }
   t.textContent = msg;
   t.classList.add('on');
   clearTimeout(toastTimer);

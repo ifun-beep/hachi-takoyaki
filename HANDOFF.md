@@ -23,3 +23,12 @@ Run: `npm run dev`. Build: `npm run build`. Vite, ES modules and Three.js (loade
 - The estimator assumes one drink per guest when cloud drinks are included.
 - Without WebGL, the builder shows the paper boat photo and every control still works.
 - Fonts come from Google Fonts. Self-host them if privacy or offline use matters.
+
+## Order bag, presets, filters and schedule
+- **Next stops:** add confirmed dates to `SCHEDULE.stops` in `src/data.js`. Past dates hide themselves.
+- **Order bag:** lives in `src/state.js` and is saved in the browser as `hachi_bag_v1`. Drinks and dipping cups from the builder get their own lines.
+- **Presets:** `PRESETS` in `src/data.js`. None of them include a drink, because drinks are opt-in.
+- **Menu filters:** `DISH_TAGS` in `src/data.js`.
+- **Confirm with Chef Lineth:** whether the Veggieyaki batter and glaze are free of fish (dashi is often made with bonito). Until then the preset is named "Veggieyaki (No Bonito)", the builder asks strict vegetarians to check, and the menu still has a "Vegetarian" filter.
+- **3D box controls:** drag or use the arrow keys to turn it, double tap or press Home to reset.
+- **Photo crops:** the taco and Hachi Soba photos have a logo stamped in the corner. CSS crops it out, so remove `scale` / `--z` in `src/styles/menu.css` if you swap in clean photos.

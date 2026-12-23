@@ -1,16 +1,21 @@
 .builder { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); background: var(--aonori); }
 .bx-stage {
-  position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; color: var(--kewpie);
+  position: sticky; top: var(--head); height: 100vh; height: 100svh; overflow: hidden; color: var(--kewpie); transition: top .35s ease;
   background: radial-gradient(70% 55% at 50% 56%, #4C8F51 0%, transparent 100%), var(--aonori);
 }
 .bx-stage h2 { position: relative; z-index: 1; padding: clamp(28px, 4.6vh, 48px) var(--gut) 0; pointer-events: none; }
+.bx-bag {
+  position: absolute; z-index: 2; right: var(--gut); top: clamp(28px, 4.6vh, 48px); min-height: 48px; padding: 8px 20px;
+  border: 0; border-radius: 99px; background: var(--iron); color: var(--kewpie); font-weight: 900;
+}
+.bx-bag:hover { background: var(--ginger); }
 .bx-canvas { position: absolute; inset: 96px 0 80px; }
 .bx-canvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
 .bx-canvas canvas:active { cursor: grabbing; }
 .bx-fallback { display: none; }
 .no-webgl .bx-canvas canvas { display: none; }
 .no-webgl .bx-fallback { display: block; width: 100%; height: 100%; object-fit: cover; }
-.bx-stagebar { position: absolute; inset: auto var(--gut) 24px; display: flex; align-items: center; gap: 22px; }
+.bx-stagebar { position: absolute; inset: auto var(--gut) calc(24px + var(--head)); transition: bottom .35s ease; display: flex; align-items: center; gap: 22px; }
 .bx-stagebar .btn { flex: none; min-width: 142px; }
 .bx-stagebar p { font-weight: 700; line-height: 1.35; }
 
@@ -23,6 +28,12 @@ legend + .bx-hint { margin: -6px 0 14px; }
 .bx-panel label input, .pick input { position: absolute; opacity: 0; pointer-events: none; }
 .bx-panel label { position: relative; cursor: pointer; }
 .bx-panel label:has(:focus-visible) { outline: 3px solid var(--ginger); outline-offset: 3px; }
+
+/* one-tap boxes */
+.presets { display: flex; flex-wrap: wrap; gap: 8px; }
+.presets button { flex: none; min-height: 48px; padding: 8px 18px; border: 0; border-radius: 14px; background: var(--mustard); font-weight: 900; line-height: 1.2; transition: background-color .2s, color .2s, transform .25s var(--flip); }
+.presets button:hover { transform: translateY(-2px); }
+.presets button[aria-pressed='true'] { background: var(--ginger); color: #fff; }
 
 /* fillings: cut-open cross sections */
 .fills { display: grid; gap: 4px; }
@@ -109,4 +120,62 @@ legend + .bx-hint { margin: -6px 0 14px; }
   .size b { font-size: .95rem; }
   .bx-actions { padding-block: 10px 12px; }
   .bx-actions .btn { padding-inline: 10px; }
+}
+@media (min-width: 861px) and (max-width: 1180px) {
+  .bx-stage h2 { font-size: 2.5rem; }
+  .sizes { gap: 6px; }
+  .dots em { width: 13px; height: 13px; }
+  .s32 .dots em { width: 8px; height: 8px; }
+}
+@media (max-width: 860px) {
+  .bx-bag { top: 12px; min-height: 44px; padding: 6px 14px; font-size: .95rem; }
+}
+@media (min-width: 600px) and (max-width: 860px) {
+  .bx-stage h2 { font-size: 2.4rem; }
+  .bx-canvas { inset: 56px 0 60px; }
+  .fills, .dips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bottle svg { height: 98px; }
+  .bottle span { font-size: .95rem; }
+  .dots em { width: 17px; height: 17px; }
+  .s32 .dots em { width: 12px; height: 12px; }
+}
+@media (max-width: 400px) {
+  .bx-stage h2 { font-size: 1.4rem; }
+  .bx-group { margin-bottom: 32px; }
+  .bx-actions { gap: 8px; font-size: 1rem; }
+}
+@media (max-width: 860px) {
+  .presets button { padding-inline: 14px; }
+}
+@media (max-width: 599px) {
+  /* every row of presets fills the width, nothing is cut off */
+  .presets button { flex: 1 1 auto; min-height: 44px; padding: 6px 12px; font-size: .98rem; }
+  .bx-panel { padding-top: 22px; }
+  .bx-group legend, .bx-note { font-size: 1.3rem; }
+}
+
+/* spin cue: shown until the first turn */
+.bx-spin {
+  position: absolute; z-index: 1; right: var(--gut); bottom: calc(29px + var(--head)); display: flex; align-items: center; gap: 8px;
+  min-height: 40px; padding: 6px 16px 6px 12px; border-radius: 99px; background: rgb(18 48 27 / .72); color: var(--kewpie);
+  font-size: .95rem; font-weight: 700; line-height: 1.2; pointer-events: none; transition: opacity .6s, visibility .6s, bottom .35s ease;
+}
+.bx-canvas.spun ~ .bx-spin { opacity: 0; visibility: hidden; }
+.builder:not(.ready) .bx-spin { visibility: hidden; }
+.bx-canvas canvas:focus-visible { outline: 3px solid var(--mustard); outline-offset: -6px; border-radius: 20px; }
+@media (min-width: 861px) {
+  .bx-stagebar p { padding-right: 190px; }
+  /* keeps "Cheese Sauce" on one line */
+  .dips { column-gap: 20px; }
+  .dips .bx-row { gap: 6px; }
+  .dips .step button { width: 40px; height: 40px; }
+  .dips .step output { min-width: 26px; }
+}
+@media (max-width: 860px) {
+  .bx-spin { top: 60px; bottom: auto; min-height: 32px; padding: 4px 12px 4px 9px; font-size: .85rem; }
+}
+@media (min-width: 600px) and (max-width: 860px) {
+  .bx-spin { top: 68px; }
+  .presets button { flex: 1 1 auto; padding-inline: 10px; font-size: .98rem; }
+  .fill:last-child { grid-column: 1 / -1; }
 }

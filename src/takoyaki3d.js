@@ -93,12 +93,12 @@ function capGeo(s, { edge, amp, thick }, half) {
 function mayoGeo(s, half) {
   const pts = [];
   const N = 150;
-  const passes = half ? 9 : 7;
+  const passes = half ? 6 : 7;
   for (let i = 0; i <= N; i++) {
     const t = i / N;
     let x = lerp(-0.74, 0.74, t);
     let z = Math.sin(t * passes * Math.PI + s) * Math.sqrt(0.84 * 0.84 - x * x) * 0.97;
-    if (half) z = -Math.abs(z) - 0.04;
+    if (half) z = -Math.abs(z) * 0.74 - 0.17;
     x += (noise(t * 9, s * 5, 1) - 0.5) * 0.06;
     const y = Math.sqrt(Math.max(0.02, 1 - x * x - z * z));
     const ends = Math.min(smooth(0, 0.03, t), smooth(1, 0.97, t));
@@ -234,12 +234,12 @@ const bounce = (t) => {
   return n * (t -= 2.625 / d) * t + 0.984375;
 };
 
-const LAYOUT = { 4: [2, 2, 1.05], 6: [3, 2, 1.12], 8: [4, 2, 1.25], 32: [8, 4, 2.1] };
+const LAYOUT = { 4: [2, 2, 1.05], 6: [3, 2, 1.12], 8: [4, 2, 1.25], 32: [8, 4, 2.7] };
 const ELEV = 0.68;
 const SIN = Math.sin(ELEV), COS = Math.cos(ELEV);
 
 /* ---------- the stage ---------- */
-export function createStage(canvas, onDrag) {
+export function createStage(canvas) {
   const host = canvas.parentElement;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
@@ -251,16 +251,16 @@ export function createStage(canvas, onDrag) {
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.5;
+  scene.environmentIntensity = 0.4;
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 200);
 
-  const key = new THREE.DirectionalLight('#FFE9C7', 2.9);
+  const key = new THREE.DirectionalLight('#FFE6BF', 3.3);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
   key.shadow.bias = -0.0006;
   key.shadow.normalBias = 0.03;
   key.shadow.radius = 5;
-  const rim = new THREE.DirectionalLight('#FFB37A', 1.1);
+  const rim = new THREE.DirectionalLight('#FFB37A', 2);
   rim.position.set(8, 5, -9);
   scene.add(key, rim);
 
@@ -305,7 +305,7 @@ export function createStage(canvas, onDrag) {
 
   const table = new THREE.Group();
   scene.add(table);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: 0.3 }));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: 0.4 }));
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -0.02;
   ground.receiveShadow = true;
@@ -319,7 +319,7 @@ export function createStage(canvas, onDrag) {
     const v = variants[i % 3];
     const g = new THREE.Group();
     const spin = new THREE.Group();
-    spin.rotation.y = (rand() - 0.5) * 1.1;
+    spin.rotation.y = (rand() - 0.5) * 1.6;
     g.add(spin);
     const b = {
       g,
@@ -365,20 +365,30 @@ export function createStage(canvas, onDrag) {
   cut.visible = false;
   scene.add(cut);
 
-  /* steam */
-  const puffCanvas = document.createElement('canvas');
-  puffCanvas.width = puffCanvas.height = 128;
-  const pc = puffCanvas.getContext('2d');
-  const pg = pc.createRadialGradient(64, 64, 0, 64, 64, 64);
-  pg.addColorStop(0, 'rgba(255,255,255,1)');
-  pg.addColorStop(0.5, 'rgba(255,255,255,.35)');
-  pg.addColorStop(1, 'rgba(255,255,255,0)');
-  pc.fillStyle = pg;
-  pc.fillRect(0, 0, 128, 128);
-  const puffTex = new THREE.CanvasTexture(puffCanvas);
-  const steam = Array.from({ length: 9 }, (_, i) => {
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, transparent: true, depthWrite: false, opacity: 0 }));
-    s.userData = { o: i / 9, x: hash(i, 1, 1) - 0.5, z: hash(i, 2, 5) - 0.5 };
+  /* steam: three different soft wisps shared by a handful of sprites */
+  const wisp = (turns, sway, phase) => {
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 256;
+    const w = c.getContext('2d');
+    for (let i = 0; i < 80; i++) {
+      const u = i / 79;
+      const x = 64 + Math.sin(u * turns + phase) * sway * (0.25 + u);
+      const y = 222 - u * 180;
+      const r = 12 + u * 26;
+      const g = w.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `rgba(255,255,255,${0.12 * Math.sin(u * Math.PI)})`);
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      w.fillStyle = g;
+      w.fillRect(0, 0, 128, 256);
+    }
+    return new THREE.CanvasTexture(c);
+  };
+  const wisps = reduced ? [] : [wisp(4.2, 16, 0), wisp(5.4, 13, 2.6), wisp(3.1, 20, 4.4)];
+  const steam = reduced ? [] : Array.from({ length: 12 }, (_, i) => {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: wisps[i % 3], transparent: true, depthWrite: false, opacity: 0 }));
+    // spread evenly along the boat, in an order that never rises in a row
+    s.userData = { o: i / 12, x: ((i * 0.618 + 0.2) % 1) * 2 - 1, z: hash(i, 2, 5) * 2 - 1, tilt: hash(i, 4, 9) - 0.5, speed: 0.12 + hash(i, 7, 3) * 0.05 };
     scene.add(s);
     return s;
   });
@@ -387,8 +397,28 @@ export function createStage(canvas, onDrag) {
   const S = { size: 0, open: false, tops: {}, a: 4, b: 2, scale: 1.2, front: 0 };
   let boat, lip;
   let openT = 0, rot = -0.42, vel = 0, dragX = null, now = 0;
+  const HOME = -0.42;
+  let aim = null; // an angle to glide to, set by reset and the arrow keys
   let dist = 0, midY = 1;
   const topT = { bonito: 0, aonori: 0, cheese: 0 };
+  const topAt = { bonito: 0, aonori: 0, cheese: 0 };
+  let cutSqueeze = -9;
+  const SWEEP = 0.38;
+  const clock = () => performance.now() / 1000;
+  const gap = () => (S.size === 32 ? 0.018 : 0.05);
+
+  /** Ball lands, then mayo, then toppings */
+  function land(b, i) {
+    b.born = reduced ? -9 : clock() + i * (S.size === 32 ? 0.022 : 0.07);
+    b.squeeze = reduced ? -9 : b.born + 0.65;
+  }
+  /** Drop a topping on from above with a little spring */
+  function settle(m, name, start, t) {
+    const q = reduced ? 1 : clamp((t - start) / 0.5);
+    m.visible = topT[name] > 0.02 && q > 0;
+    m.position.y = (1 - bounce(q)) * 1.4;
+    m.scale.setScalar(Math.max(0.001, topT[name] * (1 + Math.sin(q * Math.PI * 2.5) * 0.12 * (1 - q))));
+  }
 
   function setSize(n) {
     if (n === S.size) return;
@@ -414,11 +444,10 @@ export function createStage(canvas, onDrag) {
       const b = ballAt(i);
       b.g.position.set(((i % cols) - (cols - 1) / 2) * 2, 1, (Math.floor(i / cols) - (rows - 1) / 2) * 2);
       b.g.visible = true;
-      b.born = reduced ? -9 : now + (n === 32 ? i * 0.022 : i * 0.07);
-      b.squeeze = reduced ? -9 : b.born + 0.65;
+      land(b, i);
     }
     const e = S.a + 3;
-    key.position.set(-e * 0.7, e * 1.5 + 4, e * 0.6);
+    key.position.set(-e * 0.95, e * 1.15 + 3, e * 0.4); // low and raking, so each ball has a lit and a shaded side
     Object.assign(key.shadow.camera, { left: -e, right: e, top: e, bottom: -e, near: 0.5, far: e * 5 + 10 });
     key.shadow.camera.updateProjectionMatrix();
   }
@@ -426,7 +455,9 @@ export function createStage(canvas, onDrag) {
   function setSauce(hex) {
     mats.mayo.color.set(hex);
     if (reduced) return;
-    pool.forEach((b, i) => (b.squeeze = Math.max(now + (i % S.size) * (S.size === 32 ? 0.02 : 0.07), b.born + 0.65)));
+    const t = clock();
+    cutSqueeze = t;
+    pool.forEach((b, i) => (b.squeeze = Math.max(t + (i % S.size) * gap(), b.born + 0.65)));
   }
 
   function setFilling(id) {
@@ -434,21 +465,50 @@ export function createStage(canvas, onDrag) {
     tex.needsUpdate = true;
   }
 
-  /* ---- drag to turn ---- */
+  /* ---- drag, arrow keys, double tap ---- */
+  const spun = () => host.classList.add('spun'); // fades the "drag to spin" cue
+  const glide = (to) => {
+    vel = 0;
+    if (reduced) rot = to;
+    else aim = to;
+  };
+  // go home the short way round, however many turns have been made
+  const reset = () => glide(HOME + Math.round((rot - HOME) / TAU) * TAU);
+
+  let travel = 0, lastTap = 0;
   canvas.addEventListener('pointerdown', (e) => {
     dragX = e.clientX;
+    travel = 0;
+    vel = 0;
+    aim = null;
     canvas.setPointerCapture(e.pointerId);
-    onDrag?.();
   });
   canvas.addEventListener('pointermove', (e) => {
     if (dragX === null) return;
-    vel = (e.clientX - dragX) * 0.008;
+    const dx = e.clientX - dragX;
+    travel += Math.abs(dx);
+    if (travel > 6) spun();
+    vel = dx * 0.008;
     rot += vel;
     dragX = e.clientX;
   });
-  const drop = () => (dragX = null);
-  canvas.addEventListener('pointerup', drop);
-  canvas.addEventListener('pointercancel', drop);
+  canvas.addEventListener('pointerup', (e) => {
+    dragX = null;
+    if (travel > 6) return;
+    // timed by hand because dblclick is unreliable on touch screens
+    const double = e.timeStamp - lastTap < 350;
+    lastTap = double ? 0 : e.timeStamp;
+    if (double) reset();
+  });
+  canvas.addEventListener('pointercancel', () => (dragX = null));
+  canvas.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      glide((aim ?? rot) + (e.key === 'ArrowRight' ? 0.4 : -0.4));
+      spun();
+    } else if (e.key === 'Home') reset();
+    else return;
+    e.preventDefault();
+  });
 
   /* ---- sizing ---- */
   function resize() {
@@ -469,13 +529,16 @@ export function createStage(canvas, onDrag) {
     time.value = reduced ? 0 : t;
     const ease = 1 - Math.exp(-dt * 6);
 
-    if (dragX === null) {
+    if (aim !== null) {
+      rot = lerp(rot, aim, ease);
+      if (Math.abs(aim - rot) < 0.001) aim = null;
+    } else if (dragX === null) {
       rot += vel;
       vel *= Math.exp(-dt * 4);
     }
     table.rotation.y = rot + (reduced ? 0 : Math.sin(t * 0.45) * 0.09);
 
-    for (const k in topT) topT[k] = reduced ? +!!S.tops[k] : lerp(topT[k], S.tops[k] ? 1 : 0, ease);
+    for (const k in topT) topT[k] = S.tops[k] ? 1 : reduced ? 0 : lerp(topT[k], 0, 1 - Math.exp(-dt * 16));
     openT = reduced ? +S.open : lerp(openT, S.open ? 1 : 0, 1 - Math.exp(-dt * 4.5));
     const cutOn = openT > 0.02;
 
@@ -485,12 +548,11 @@ export function createStage(canvas, onDrag) {
       b.g.visible = k > 0 && !(cutOn && i === S.front);
       b.g.position.y = 1 + (1 - bounce(k)) * 5;
       const geo = b.mayo.geometry;
-      const q = clamp((t - b.squeeze) / 0.75);
+      const q = clamp((t - b.squeeze) / SWEEP);
       geo.setDrawRange(0, Math.floor((geo.index.count * q) / 48) * 48);
       b.mayo.visible = q > 0;
       for (const name of ['bonito', 'aonori', 'cheese']) {
-        b[name].visible = topT[name] > 0.02;
-        b[name].scale.setScalar(name === 'bonito' ? topT[name] : lerp(0.93, 1, topT[name]));
+        settle(b[name], name, Math.max(topAt[name] + i * gap(), b.born + 0.95), t);
       }
     }
 
@@ -509,19 +571,23 @@ export function createStage(canvas, onDrag) {
       halves[1].g.position.x = 1.08 * split;
       halves[0].g.rotation.y = 0.24 * split;
       halves[1].g.rotation.y = lerp(Math.PI, -0.24, split);
+      const mg = halfGeo.mayo;
+      mg.setDrawRange(0, Math.floor((mg.index.count * clamp((t - cutSqueeze) / SWEEP)) / 48) * 48);
       halves.forEach((h) => {
-        h.cheese.visible = topT.cheese > 0.5;
-        h.aonori.visible = topT.aonori > 0.5;
+        settle(h.cheese, 'cheese', topAt.cheese, t);
+        settle(h.aonori, 'aonori', topAt.aonori, t);
       });
     }
 
     /* fit the camera to whatever is on the table */
     const tan = Math.tan((camera.fov * Math.PI) / 360);
-    const lo = -S.b * SIN - 0.3;
-    const hi = Math.max(1.9 * COS + S.b * SIN, lerp(0, (2.45 + S.scale * 2) * COS, openT));
+    // extents allow for the resting turn of the boat and the nearer edge looking larger
+    const deep = (S.a * 0.48 + S.b * 0.88) * SIN;
+    const lo = -deep * 1.08;
+    const hi = Math.max(1.9 * COS + deep * 0.92, lerp(0, (2.45 + S.scale * 2) * COS, openT));
     const half = (hi - lo) / 2;
-    const wide = S.a * Math.cos(0.36) + S.b * 0.36 + 0.5;
-    const want = Math.max((half / tan) * 1.07, (wide / (tan * camera.aspect)) * 1.04);
+    const wide = Math.hypot(S.a, S.b) * 1.07 + 0.15; // safe at any angle you drag to
+    const want = Math.max((half / tan) * 1.07, (wide / (tan * camera.aspect)) * 1.08);
     const wantY = (hi + lo) / 2 / COS;
     if (!dist) {
       dist = want;
@@ -532,11 +598,14 @@ export function createStage(canvas, onDrag) {
     camera.position.set(0, midY + dist * SIN, dist * COS);
     camera.lookAt(0, midY, 0);
 
+    const big = S.size === 32 ? 1.7 : 1;
     steam.forEach((p) => {
-      const u = (t * 0.13 + p.userData.o) % 1;
-      p.position.set(p.userData.x * S.a * 1.5 + Math.sin(t * 0.6 + p.userData.o * 9) * 0.3, 1.9 + u * 3.6, p.userData.z * S.b);
-      p.scale.setScalar(1.6 + u * 2.6);
-      p.material.opacity = reduced ? 0 : Math.sin(u * Math.PI) * 0.13;
+      const d = p.userData;
+      const u = (t * d.speed + d.o) % 1;
+      p.position.set(d.x * S.a * 0.8 + Math.sin(t * 0.5 + d.o * 9) * 0.25 * u, 2.1 + u * 2.6 * big, d.z * S.b * 0.7);
+      p.scale.set((1.2 + u * 1.5) * big, (2.2 + u * 1.7) * big, 1);
+      p.material.rotation = d.tilt * 0.5 + Math.sin(t * 0.4 + d.o * 6) * 0.14;
+      p.material.opacity = Math.sin(u * Math.PI) * 0.34;
     });
 
     renderer.render(scene, camera);
@@ -548,7 +617,11 @@ export function createStage(canvas, onDrag) {
   resize();
   return {
     setSize, setSauce, setFilling,
-    setToppings: (list) => (S.tops = Object.fromEntries(list.map((k) => [k, true]))),
+    setToppings(list) {
+      list.forEach((k) => !S.tops[k] && (topAt[k] = clock()));
+      S.tops = Object.fromEntries(list.map((k) => [k, true]));
+    },
+    refill: () => pool.slice(0, S.size).forEach(land),
     setOpen: (v) => (S.open = v),
   };
 }

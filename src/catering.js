@@ -66,7 +66,7 @@ export function initCatering() {
   });
 
   /* boxes and dishes sent over from the rest of the page */
-  onQuote((items) => {
+  const renderQuoteItems = (items) => {
     $('#quote-empty').hidden = items.length > 0;
     const ul = $('#quote-items');
     ul.replaceChildren(...items.map((text, i) => {
@@ -81,13 +81,17 @@ export function initCatering() {
       li.append(span, b);
       return li;
     }));
-  });
+  };
+  onQuote(renderQuoteItems);
+  renderQuoteItems(quoteItems);
 
   /* form */
   const form = $('#quote-form');
   const done = $('#quote-done');
+  const submitBtn = $('#quote-submit');
+  const endpoint = (import.meta.env.VITE_CATERING_ENDPOINT || '').trim();
   form.date.min = todayISO();
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(form));
     const text = [
@@ -100,8 +104,32 @@ export function initCatering() {
       quoteItems.length && `\nAlso:\n${quoteItems.map((q) => `- ${q}`).join('\n')}`,
       f.notes && `\nNotes: ${f.notes}`,
     ].filter(Boolean).join('\n');
-    // HANDOFF: POST `text` or the raw fields to the catering-quote endpoint here.
-    $('#quote-done-title').textContent = `Your request is ready, ${f.name.split(' ')[0]}.`;
+
+    let delivered = false;
+    if (endpoint) {
+      const origLabel = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending request...';
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ ...f, items: quoteItems, message: text }),
+        });
+        delivered = res.ok;
+        if (!res.ok) toast('Could not send automatically — use Email, Text, or Copy below.');
+      } catch {
+        toast('Network error — use Email, Text, or Copy below.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = origLabel;
+      }
+    }
+
+    const first = (f.name || '').trim().split(' ')[0] || 'friend';
+    $('#quote-done-title').textContent = delivered
+      ? `Request sent, ${first}. We'll reply within 24–48 hours.`
+      : `Your request is ready, ${first}.`;
     $('#quote-text').textContent = text;
     $('#quote-mail').href = `mailto:talkabouttakoyaki.ltd@gmail.com?subject=${encodeURIComponent(`Hachi Catering Request — ${f.name} (${niceDate(f.date)})`)}&body=${encodeURIComponent(text)}`;
     $('#quote-sms').href = `sms:+15879901391?&body=${encodeURIComponent(text)}`;

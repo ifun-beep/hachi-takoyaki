@@ -55,7 +55,7 @@
   width: calc(var(--cols) * 100%); height: calc(var(--rows) * 100%);
   left: calc(var(--c) * -100%); top: calc(var(--r) * -100%);
 }
-.face.back img, .pan-photo img { transform: scale(1.2); transform-origin: 72% 50%; }
+.face.back img, .pan-photo img { transform: scale(1.35); transform-origin: 95% 50%; }
 .well:nth-child(4n + 1) { --c: 0; } .well:nth-child(4n + 2) { --c: 1; }
 .well:nth-child(4n + 3) { --c: 2; } .well:nth-child(4n + 4) { --c: 3; }
 .well:nth-child(-n + 4) { --r: 0; } .well:nth-child(n + 5) { --r: 1; }
@@ -101,4 +101,8 @@
   .pan-cap { font-size: 1.9rem; left: 7%; bottom: 4%; }
   .hero-cta .btn { flex: 1; padding-inline: 12px; }
   .hero-line { font-size: 1rem; }
+}
+@media (min-width: 600px) and (max-width: 860px) {
+  .hero-foot { grid-template-columns: minmax(0, 1fr) auto; gap: 28px; align-items: center; }
+  .hero-cta .btn { flex: none; padding-inline: 22px; }
 }
